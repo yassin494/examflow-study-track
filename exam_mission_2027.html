@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>ExamFlow — Study Tracker</title>
+<style>
+:root{--bg:#f6f7fc;--panel:#fff;--panel2:#f0f1fa;--text:#171a32;--muted:#777b91;--line:#e8e8f1;--gold:#6558df;--blue:#8c80ff;--green:#21a985;--red:#df6e83;--navy:#17172f}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif}
+header{max-width:1400px;margin:auto;padding:24px 34px 18px;display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap}
+.eyebrow{color:var(--gold);font-weight:850;letter-spacing:.16em;font-size:10px}.brand{font-size:27px;font-weight:900;letter-spacing:-.055em;margin:1px 0}.sub{color:var(--muted)}
+.wrap{max-width:1400px;margin:auto;padding:0 34px 58px}.top{display:grid;grid-template-columns:1.45fr .8fr;gap:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:25px;box-shadow:0 12px 35px #28234f0a}
+.top>.card:first-child{background:linear-gradient(125deg,#1c1b3c,#302b65 68%,#4a438e);color:#fff;border:0;min-height:245px;position:relative;overflow:hidden}
+.top>.card:first-child:after{content:"";position:absolute;width:250px;height:250px;border:1px solid #ffffff22;border-radius:50%;right:-55px;top:-95px;box-shadow:0 0 0 35px #ffffff08,0 0 0 70px #ffffff06}
+.top>.card:first-child .eyebrow,.top>.card:first-child .sub{color:#c8c4ff}.top>.card:first-child .progressline{background:#ffffff25}
+.bigdate{font-size:clamp(30px,4vw,43px);font-weight:850;letter-spacing:-.04em;margin:8px 0 3px}
+.progressline{height:8px;background:#e9e9f2;border-radius:20px;overflow:hidden;margin:14px 0 8px}.progressline span{display:block;height:100%;background:linear-gradient(90deg,var(--blue),#41d3b0);width:0%;transition:width .2s;border-radius:20px}
+.stats{display:flex;gap:20px;flex-wrap:wrap;color:var(--muted);font-size:12px}.stats b{color:var(--text);font-size:17px}.top>.card:first-child .stats{color:#d5d2f5}.top>.card:first-child .stats b{color:white}
+button,select,input{font:inherit}button{cursor:pointer;border:0;border-radius:11px;padding:10px 15px;font-weight:750;background:var(--gold);color:white;transition:.18s}button:hover{filter:brightness(1.07);transform:translateY(-1px)}
+button.secondary{background:#f0efff;color:#5147bd;border:1px solid #e4e1ff}.top>.card:first-child button{background:#fff;color:#302b65}.top>.card:first-child button.secondary{background:#ffffff18;color:#fff;border-color:#ffffff35}
+button:disabled{opacity:.4;cursor:not-allowed;transform:none}.controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+select{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:11px;padding:10px}
+.sectionhead{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:28px 0 13px}.sectionhead h2{margin:0;font-size:19px;letter-spacing:-.025em}.sectionhead small{color:var(--muted)}
+.daygrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-bottom:18px}.day{background:var(--panel);border:1px solid var(--line);border-radius:13px;color:var(--muted);padding:12px 5px;text-align:center;font-size:12px}
+.day strong{display:block;color:var(--text);font-size:16px}.day.active{border-color:var(--gold);background:#efedff;color:#5147bd;box-shadow:0 4px 12px #6558df18}.day.exam{border-color:#edb6c0;background:#fff5f7}.day.past{opacity:.48}
+.content{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;align-items:start}.tasklist{display:grid;gap:10px}
+.task{display:flex;gap:14px;align-items:flex-start;padding:16px 17px;background:var(--panel);border:1px solid var(--line);border-radius:15px;box-shadow:0 4px 16px #28234f06}
+.task.done{opacity:.58}.task.done .taskname{text-decoration:line-through}.task input{width:21px;height:21px;margin:2px 0 0;accent-color:var(--green);flex:none}
+.taskname{font-weight:720;font-size:15px}.meta{color:var(--muted);font-size:11px;margin-top:3px}.tag{margin-left:auto;white-space:nowrap;border-radius:99px;padding:4px 9px;background:#f0efff;color:#554bc2;font-size:10px;font-weight:800}
+.side{display:grid;gap:14px}.side .card{padding:21px}.examrow{display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}
+.examrow:last-child{border:0}.examrow .date{color:var(--gold);font-weight:800;white-space:nowrap}.muted{color:var(--muted)}
+.notice{font-size:11px;color:#686b83;background:#f4f3fb;border-radius:11px;padding:11px;margin-top:12px}.empty{padding:25px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:14px;background:#fff}
+footer{color:var(--muted);font-size:11px;text-align:center;margin:28px 0 0}#examTrackerList input{accent-color:var(--green)}
+@media(max-width:850px){.top,.content{grid-template-columns:1fr}.side{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){header{padding:20px 16px 14px}.wrap{padding:0 14px 38px}.top,.content{grid-template-columns:1fr}.side{grid-template-columns:1fr}.card{padding:19px}.daygrid{gap:5px}.day{padding:10px 2px;font-size:10px}.day strong{font-size:15px}.tag{font-size:9px}.task{padding:14px}.taskname{font-size:14px}}
+
+/* ExamFlow multi-page workspace */
+body{background:#f4f6fb}
+.app-shell{min-height:100vh;display:grid;grid-template-columns:255px minmax(0,1fr)}
+.sidebar{background:#fff;border-right:1px solid #e8eaf2;padding:26px 18px;display:flex;flex-direction:column;min-height:100vh;position:sticky;top:0;height:100vh}
+.sidebrand{display:flex;align-items:center;gap:11px;font-size:20px;font-weight:900;letter-spacing:-.05em;padding:0 8px 42px}
+.brandmark{height:38px;width:38px;border-radius:12px;background:linear-gradient(145deg,#7668f4,#5546d8);display:grid;place-items:center;color:white;font-size:20px;box-shadow:0 8px 18px #6558df33}
+.navlabel{font-size:10px;letter-spacing:.18em;font-weight:900;color:#a1a7ba;padding:0 12px 12px}
+.navbtn{width:100%;text-align:left;background:transparent;color:#7b8299;border:0;padding:13px 14px;border-radius:12px;margin:3px 0;font-size:13px;display:flex;align-items:center;gap:12px}
+.navbtn:hover{background:#f7f6ff;color:#6558df;transform:none}.navbtn.active{background:#efedff;color:#6558df}
+.navicon{width:16px;text-align:center;font-size:15px}
+.profile{margin-top:auto;border-top:1px solid #eceef4;padding:20px 6px 0;display:flex;gap:10px;align-items:center}
+.avatar{height:36px;width:36px;border-radius:50%;background:#eeebff;color:#6558df;display:grid;place-items:center;font-weight:900}
+.profile b{display:block;font-size:12px}.profile small{color:#9aa0b2;font-size:10px}
+.workspace{min-width:0}.workspace header{max-width:none;padding:25px 48px 16px}
+.workspace .wrap{max-width:none;padding:0 48px 50px}
+.page{display:none}.page.active{display:block}
+.page-heading{display:flex;align-items:center;justify-content:space-between;gap:15px;margin:12px 0 22px}
+.page-heading h1{font-size:28px;letter-spacing:-.04em;margin:3px 0}.page-heading .eyebrow{color:#9ba5bc}
+.yearpill{border:1px solid var(--line);background:#fff;color:#77819a;border-radius:25px;padding:10px 16px;font-size:12px;font-weight:800}
+.bookgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.bookcard{background:#fff;border:1px solid var(--line);border-radius:16px;padding:21px;min-width:0}
+.bookcard h3{font-size:15px;margin:0}.bookcard p{font-size:10px;color:#9aa2b5;margin:2px 0 16px}
+.bookcount{display:flex;align-items:center;gap:5px;font-size:12px;color:#9aa2b5}.bookcount strong{font-size:29px;color:#19213a;letter-spacing:-.04em}
+.bookactions{margin-left:auto;display:flex;gap:7px}.bookactions button{width:34px;height:34px;padding:0;background:#fff;border:1px solid var(--line);color:#68718a}.bookactions button.plus{background:#f0eeff;color:#6558df;border-color:#e5e1ff}
+.bookbar{height:5px;background:#edf0f5;border-radius:20px;margin-top:14px;overflow:hidden}.bookbar span{height:100%;display:block;background:#4389ed;border-radius:20px}
+.agentbox{background:linear-gradient(135deg,#211e49,#3d347c);color:white;border-radius:22px;padding:26px;margin-bottom:16px}
+.agentbox h2{margin:5px 0;font-size:25px}.agentbox p{color:#d4d0f5;margin:0}
+.chatlog{background:#fff;border:1px solid var(--line);border-radius:17px;padding:18px;min-height:260px;max-height:430px;overflow:auto;display:flex;flex-direction:column;gap:12px}
+.chatmsg{max-width:85%;padding:12px 15px;border-radius:14px;background:#f1f2f8;font-size:13px;white-space:pre-wrap}.chatmsg.user{align-self:flex-end;background:#efedff;color:#4439a8}
+.agentform{display:flex;gap:9px;margin-top:12px}.agentform input{flex:1;min-width:0;padding:14px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--text)}
+.quickprompts{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.quickprompts button{font-size:11px}
+@media(max-width:850px){.app-shell{grid-template-columns:1fr}.sidebar{position:relative;height:auto;min-height:0;padding:12px;display:block;border-right:0;border-bottom:1px solid var(--line)}.sidebrand{padding:3px 8px 12px}.navlabel,.profile{display:none}.navitems{display:flex;overflow:auto;gap:5px}.navbtn{width:auto;white-space:nowrap;margin:0;padding:10px}.workspace header{padding:16px 18px}.workspace .wrap{padding:0 18px 38px}}
+@media(max-width:560px){.bookgrid{grid-template-columns:1fr}.page-heading h1{font-size:23px}.agentform{flex-direction:column}}
+</style>
+</head>
+<body>
+<div class="app-shell">
+<aside class="sidebar">
+ <div class="sidebrand"><span class="brandmark">E</span> ExamFlow</div>
+ <div class="navlabel">WORKSPACE</div>
+ <nav class="navitems">
+  <button class="navbtn active" data-page="overview"><span class="navicon">◫</span>Overview</button>
+  <button class="navbtn" data-page="checklist"><span class="navicon">☑</span>Daily checklist</button>
+  <button class="navbtn" data-page="books"><span class="navicon">▤</span>External books</button>
+  <button class="navbtn" data-page="models"><span class="navicon">▦</span>Model exams</button>
+  <button class="navbtn" data-page="agent"><span class="navicon">✦</span>AI Study Agent</button>
+ </nav>
+ <div class="profile"><div class="avatar">Y</div><div><b>Yassin_Mohamed</b><small>My study space</small></div></div>
+</aside>
+<div class="workspace">
+<header>
+ <div><div class="eyebrow">YOUR PERSONAL STUDY SPACE</div><div class="brand">Exam<span style="color:var(--gold)">Flow</span></div><div class="sub">A clear plan. Small wins. Better exam days.</div></div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap"><button id="notifyBtn">🔔 Enable reminders</button><button class="secondary" id="waBtn">WhatsApp reminder</button></div>
+</header>
+<main class="wrap">
+ <section class="page active" id="page-overview">
+ <div class="page-heading"><div><div class="eyebrow">MONDAY 28 DECEMBER</div><h1>Overview</h1></div><span class="yearpill">2026 — 2027</span></div>
+ <section class="top">
+  <div class="card">
+   <div class="eyebrow">KEEP YOUR MOMENTUM</div>
+   <div class="bigdate" id="todayLabel"></div>
+   <div class="sub" id="todayHint"></div>
+   <div class="progressline"><span id="progressBar"></span></div>
+   <div class="stats"><span><b id="doneCount">0</b> completed</span><span><b id="leftCount">0</b> remaining</span><span><b id="percent">0%</b> done</span></div>
+   <div class="controls"><button id="todayBtn">Today</button><button class="secondary" id="prevBtn">← Previous</button><button class="secondary" id="nextBtn">Next →</button></div>
+  </div>
+  <div class="card">
+   <div class="eyebrow">YOUR EXAM DASHBOARD</div>
+   <h2 style="margin:5px 0 8px;font-size:23px">You’re closer than you think.</h2>
+   <div class="sub">The day before an exam is reserved only for that exam subject. After the exam, that subject is removed from your plan completely.</div>
+   <div class="notice">Exam-eve rule: only tomorrow’s exam subjects appear. Tick tasks as you finish; your progress stays saved on this device.</div>
+  </div>
+ </section>
+ </section>
+ <section class="page" id="page-checklist">
+ <div class="page-heading"><div><div class="eyebrow" id="checklistDate">YOUR PLAN</div><h1>Daily checklist</h1></div><span class="yearpill">2026 — 2027</span></div>
+ <div class="sectionhead"><h2>Study calendar</h2><small>Dec 28, 2026 — Jan 21, 2027</small></div>
+ <div class="daygrid" id="calendar"></div>
+ <section class="content">
+  <div>
+   <div class="sectionhead" style="margin-top:4px"><h2 id="tasksTitle">Today's tasks</h2><small id="taskCounter"></small></div>
+   <div class="tasklist" id="tasks"></div>
+  </div>
+  <aside class="side">
+   <div class="card"><div class="eyebrow">YOUR PROGRESS</div>
+      <div style="display:flex;align-items:end;gap:10px;margin:10px 0">
+       <div style="font-size:42px;font-weight:850;line-height:1" id="examsDone">0</div>
+       <div class="muted" style="padding-bottom:4px">of <b id="examsTotal">10</b> exams completed</div>
+      </div>
+      <div class="progressline"><span id="examProgress"></span></div>
+      <div class="stats"><span><b id="examsLeft">10</b> remaining</span><span><b id="examPercent">0%</b> completed</span></div>
+      <div class="notice">Tick an exam after you finish it. Your exam progress is saved on this device.</div>
+      <div id="examTrackerList" style="margin-top:10px"></div>
+    </div>
+    <div class="card"><div class="eyebrow">UPCOMING EXAMS</div><div id="examList"></div></div>
+   <div class="card"><div class="eyebrow">STAY ON TRACK · WHATSAPP</div>
+     <p class="muted" style="font-size:13px">Add your own WhatsApp number with country code (Egypt: 20, without the first 0). At reminder time, use the button to open WhatsApp with today's message ready.</p>
+     <input id="waNumber" inputmode="numeric" placeholder="201xxxxxxxxx" style="width:100%;padding:11px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--text)">
+     <div class="controls"><button id="saveWa" class="secondary">Save number</button><button id="sendWa">Open WhatsApp</button></div>
+     <div class="meta" id="waStatus">WhatsApp requires you to tap Send; a webpage cannot silently send messages.</div>
+    </div>
+   <div class="card"><div class="eyebrow">YOUR STUDY RULES</div>
+    <div class="meta" style="font-size:13px;margin-top:8px">• English AL ends Jan 3.</div>
+    <div class="meta" style="font-size:13px">• Second Language ends Jan 4.</div>
+    <div class="meta" style="font-size:13px">• Religion & Art end Jan 14.</div>
+    <div class="meta" style="font-size:13px">• Arabic ends Jan 16.</div>
+    <div class="meta" style="font-size:13px">• Social Studies ends Jan 17.</div>
+    <div class="meta" style="font-size:13px">• English OL ends Jan 18.</div>
+    <div class="meta" style="font-size:13px">• Math & Computer end Jan 20.</div>
+    <div class="meta" style="font-size:13px">• Science ends Jan 21.</div>
+   </div>
+  </aside>
+ </section>
+ </section>
+ <section class="page" id="page-books">
+  <div class="page-heading"><div><div class="eyebrow">PRACTICE TRACKER</div><h1>External books</h1><div class="sub">Track completed exams from your outside books — not pages.</div></div><span class="yearpill">2026 — 2027</span></div>
+  <div class="bookgrid" id="externalBookGrid"></div>
+ </section>
+ <section class="page" id="page-models">
+  <div class="page-heading"><div><div class="eyebrow">PRACTICE TRACKER</div><h1>Model exams</h1><div class="sub">Track the model exams you complete for each subject.</div></div><span class="yearpill">2026 — 2027</span></div>
+  <div class="bookgrid" id="modelGrid"></div>
+ </section>
+ <section class="page" id="page-agent">
+  <div class="page-heading"><div><div class="eyebrow">YOUR PERSONAL STUDY ASSISTANT</div><h1>AI Study Agent</h1><div class="sub">Ask about your plan, progress, and what to study next.</div></div></div>
+  <div class="agentbox"><div class="eyebrow" style="color:#c8c4ff">EXAMFLOW AI</div><h2>Let’s make studying simpler.</h2><p>I can check your study schedule, explain your next steps, and help you stay organised.</p></div>
+  <div class="chatlog" id="chatlog"><div class="chatmsg">Hi Yassin! I’m your ExamFlow study assistant. Ask me “What should I study today?”, “How is my progress?”, or “Help me plan my revision.”</div></div>
+  <div class="quickprompts"><button class="secondary" data-prompt="What should I study today?">Today's plan</button><button class="secondary" data-prompt="How is my progress?">My progress</button><button class="secondary" data-prompt="What exam is next?">Next exam</button><button class="secondary" data-prompt="Give me a motivation tip.">Motivate me</button></div>
+  <form class="agentform" id="agentForm"><input id="agentInput" placeholder="Ask your study agent..." autocomplete="off"><button>Send</button></form>
+  <div class="notice">Note: this is an in-app study assistant using your saved planner data and built-in guidance. A live ChatGPT-style AI requires connecting a secure AI API through a backend.</div>
+ </section>
+ <footer>EXAMFLOW · Built for your mid-year exam journey</footer>
+ <footer style="display:none">Reminder note: browser notifications work while this page is open. For reminders when the browser is fully closed, the page needs to be installed/hosted as a PWA with push support.</footer>
+</main>
+</div></div>
+<script>
+const exams = [
+ {s:"English AL",d:"2027-01-03",t:"9:00–11:00"},
+ {s:"2nd Language",d:"2027-01-04",t:"9:00–10:30"},
+ {s:"Religion",d:"2027-01-14",t:"9:00–10:30"},
+ {s:"Art",d:"2027-01-14",t:"11:00–1:00"},
+ {s:"Arabic",d:"2027-01-16",t:"9:00–11:30"},
+ {s:"Social Studies",d:"2027-01-17",t:"9:00–11:00"},
+ {s:"English OL",d:"2027-01-18",t:"9:00–11:00"},
+ {s:"Math",d:"2027-01-20",t:"9:00–11:00"},
+ {s:"Computer",d:"2027-01-20",t:"11:30–12:30"},
+ {s:"Science",d:"2027-01-21",t:"9:00–11:00"}
+];
+const plan = {
+"2026-12-28":[["English AL","Grammar review: present perfect simple vs. continuous + nouns and quantifiers","AL"],["English AL","A Tale of Two Cities: historical background + Chapters 1–3","AL"],["English AL","Complete 7 pages of the 38-page revision sheet","AL"],["Math","Al-Moaser: finish/review the next 2 lessons (you are at 5/15)","Math"]],
+"2026-12-29":[["English AL","Grammar: past simple / past progressive / used to / would","AL"],["English AL","A Tale of Two Cities: Chapters 4–6","AL"],["English AL","Complete 7 more pages of the revision sheet","AL"],["Science","Al-Moaser: review 1 lesson (you are at 5/10)","Science"]],
+"2026-12-30":[["English AL","Grammar: past perfect simple / continuous + was-were going to","AL"],["English AL","A Tale of Two Cities: Chapters 7–10","AL"],["English AL","Pioneer B2 Vocabulary: Modules 2 & 3","AL"],["English AL","Complete 6 more pages of the revision sheet","AL"]],
+"2026-12-31":[["English AL","Writing: opinion, descriptive and narrative essay plans","AL"],["English AL","Review TOEFL topics and difficult grammar","AL"],["English AL","Complete 6 more pages of the revision sheet","AL"],["2nd Language","Start the second-language syllabus: revise vocabulary and key rules","2nd Language"]],
+"2027-01-01":[["English AL","Solve a timed AL practice paper; correct every mistake","AL"],["English AL","Review novel characters, events and chapter summaries","AL"],["English AL","Complete 6 more pages of the revision sheet","AL"],["2nd Language","Revise the second-language syllabus and write down weak points","2nd Language"]],
+"2027-01-02":[["English AL","Finish the last 6 pages of the revision sheet (38/38)","AL"],["English AL","Final light review: grammar, vocabulary and writing structures","AL"],["2nd Language","Solve a short second-language practice and review mistakes","2nd Language"]],
+"2027-01-03":[["2nd Language","Focused revision for tomorrow: vocabulary, grammar and weak points","2nd Language"]],
+"2027-01-04":[["Arabic","Al-Adwaa: complete 2 lessons (7/15 → 9/15)","Arabic"],["Social Studies","Al-Emtehan: complete 2 lessons (1/15 → 3/15)","Social"],["English OL","Review Units 1–2 and O.L. Story Chapters 1–2","OL"]],
+"2027-01-05":[["Arabic","Al-Adwaa: complete 2 lessons (9/15 → 11/15)","Arabic"],["Social Studies","Al-Emtehan: complete 2 lessons (3/15 → 5/15)","Social"],["Math","Al-Moaser: complete 2 lessons (5/15 → 7/15)","Math"],["English OL","Review Units 3–4 and O.L. Story Chapters 3–4","OL"]],
+"2027-01-06":[["Arabic","Al-Adwaa: complete 2 lessons (11/15 → 13/15)","Arabic"],["Social Studies","Al-Emtehan: complete 2 lessons (5/15 → 7/15)","Social"],["Math","Al-Moaser: complete 2 lessons (7/15 → 9/15)","Math"],["English OL","Review Units 5–6 and O.L. Story Chapters 5–6","OL"]],
+"2027-01-07":[["Arabic","Al-Adwaa: complete the last 2 lessons (13/15 → 15/15)","Arabic"],["Social Studies","Al-Emtehan: complete 2 lessons (7/15 → 9/15)","Social"],["Math","Al-Moaser: complete 2 lessons (9/15 → 11/15)","Math"],["Science","Al-Moaser: complete 1 lesson (6/10)","Science"]],
+"2027-01-08":[["Arabic","Solve 3 guided models (2/21 → 5/21)","Arabic"],["Social Studies","Al-Emtehan: complete 2 lessons (9/15 → 11/15)","Social"],["Math","Al-Moaser: complete 2 lessons (11/15 → 13/15)","Math"],["English OL","Solve 3 models and correct mistakes (2/21 → 5/21)","OL"]],
+"2027-01-09":[["Arabic","Solve 3 guided models (5/21 → 8/21)","Arabic"],["Social Studies","Al-Emtehan: complete 2 lessons (11/15 → 13/15)","Social"],["Math","Al-Moaser: complete the last 2 lessons (13/15 → 15/15)","Math"],["Science","Al-Moaser: complete 1 lesson (7/10)","Science"]],
+"2027-01-10":[["Arabic","Solve 3 guided models (8/21 → 11/21)","Arabic"],["Social Studies","Al-Emtehan: complete the last 2 lessons (13/15 → 15/15)","Social"],["English OL","Solve 3 models and correct mistakes (5/21 → 8/21)","OL"],["Religion","Start solving guided models (0/21 → 3/21)","Religion"]],
+"2027-01-11":[["Arabic","Solve 3 guided models (11/21 → 14/21)","Arabic"],["Math","Solve 3 guided models (0/21 → 3/21)","Math"],["Science","Al-Moaser: complete 1 lesson (8/10)","Science"],["Art","Review first-term art topics and practical/design notes","Art"]],
+"2027-01-12":[["Arabic","Solve 3 guided models (14/21 → 17/21)","Arabic"],["Social Studies","Solve 3 guided models (0/21 → 3/21)","Social"],["Math","Solve 3 guided models (3/21 → 6/21)","Math"],["Religion","Solve 3 guided models (3/21 → 6/21)","Religion"],["Science","Al-Moaser: complete 1 lesson (9/10)","Science"],["Science","Solve 3 guided models (0/21 → 3/21)","Science"]],
+"2027-01-13":[["Religion","Solve 5 guided models (6/21 → 11/21) + review key points","Religion"],["Art","Final review of all first-term art topics","Art"],["Arabic","Solve 2 guided models (17/21 → 19/21)","Arabic"],["Science","Solve 3 guided models (3/21 → 6/21)","Science"]],
+"2027-01-14":[["Arabic","Solve 2 guided models (19/21 → 21/21)","Arabic"],["Social Studies","Solve 3 guided models (3/21 → 6/21)","Social"],["Math","Solve 3 guided models (6/21 → 9/21)","Math"],["Science","Solve 3 guided models (6/21 → 9/21)","Science"]],
+"2027-01-15":[["Arabic","Final review: mistakes, important rules and one light practice","Arabic"],["Social Studies","Solve 3 guided models (6/21 → 9/21)","Social"],["English OL","Solve 3 models (8/21 → 11/21)","OL"],["Science","Solve 3 guided models (9/21 → 12/21)","Science"]],
+"2027-01-16":[["Social Studies","Solve 3 guided models (9/21 → 12/21)","Social"],["English OL","Solve 3 models (11/21 → 14/21)","OL"],["Math","Solve 3 guided models (9/21 → 12/21)","Math"],["Science","Solve 3 guided models (12/21 → 15/21)","Science"]],
+"2027-01-17":[["English OL","Solve 3 models (14/21 → 17/21)","OL"],["Math","Solve 3 guided models (12/21 → 15/21)","Math"],["Science","Al-Moaser: complete the last lesson (10/10)","Science"],["Science","Solve 3 guided models (15/21 → 18/21)","Science"]],
+"2027-01-18":[["Math","Solve 3 guided models (15/21 → 18/21)","Math"],["Science","Solve the last 3 guided models (18/21 → 21/21)","Science"],["Computer","Review all first-term computer lessons","Computer"], ],
+"2027-01-19":[["Math","Solve the last 3 guided models (18/21 → 21/21)","Math"],["Computer","Solve/review computer questions and weak points","Computer"]],
+"2027-01-20":[["Science","Review the Al-Moaser mistakes and key concepts","Science"]]
+};
+const start = new Date(2026,11,28), end = new Date(2027,0,21);
+const key = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const parse = s => {const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
+const fmt = d => d.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"short",year:"numeric"});
+const examMap = new Map(); exams.forEach(e=>{if(!examMap.has(e.d))examMap.set(e.d,[]);examMap.get(e.d).push(e.s)});
+function todayInPlan(){const t=key(new Date());return t<key(start)?key(start):t>key(end)?key(end):t;}
+let selected = todayInPlan();
+let checks = JSON.parse(localStorage.getItem("examMissionChecks")||"{}");
+const tasksEl=document.getElementById("tasks");
+function taskId(date,i){return date+"_"+i}
+function isExamDay(subject,date){return exams.some(e=>e.s===subject&&e.d===date)}
+function getTasks(date){
+ let arr=(plan[date]||[]).map(x=>[...x]);
+ // Prepare for the shared Math + Computer exam on Jan 20.
+ if(date==="2027-01-19") arr.push(["Computer","Final computer revision: review all lessons and solve questions","Computer"]);
+ if(date==="2027-01-20") arr.push(["Science","Solve 6 guided models (15/21 → 21/21)","Science"]);
+ if(date==="2027-01-21") arr.push(["Science","EXAM DAY — take the exam, then stop studying Science.","Science"]);
+
+ // The day before an exam is reserved ONLY for tomorrow's exam subject(s).
+ const tomorrow = key(new Date(parse(date).getTime()+86400000));
+ const tomorrowExams = exams.filter(e=>e.d===tomorrow);
+ if(tomorrowExams.length){
+   const subjects = [...new Set(tomorrowExams.map(e=>e.s))];
+   arr = arr.filter(x=>subjects.includes(x[0]));
+   for(const subject of subjects){
+     if(!arr.some(x=>x[0]===subject)){
+       arr.push([subject,`Final revision for tomorrow's ${subject} exam: review weak points and solve a short practice.`,subject]);
+     }
+   }
+ }
+ // A subject is removed after its exam.
+ return arr.filter(x=>!isExamDay(x[0],date) && !exams.some(e=>e.s===x[0] && e.d<date));
+}
+function render(){
+ const d=parse(selected), today=key(new Date());document.getElementById("todayLabel").textContent=fmt(d);
+ const ex=examMap.get(selected);document.getElementById("todayHint").textContent=ex?"Exam day: "+ex.join(" & ")+" — no practice for these subjects.":selected===today?"Stay consistent. Finish today's tasks, then stop.":"Selected study day";
+ document.getElementById("tasksTitle").textContent=selected===today?"Today's tasks":fmt(d);
+ const arr=getTasks(selected);let done=0;
+ tasksEl.innerHTML="";
+ arr.forEach((x,i)=>{let id=taskId(selected,i),checked=!!checks[id];if(checked)done++;
+ let el=document.createElement("label");el.className="task"+(checked?" done":"");
+ let cb=document.createElement("input");cb.type="checkbox";cb.checked=checked;cb.addEventListener("change",()=>{checks[id]=cb.checked;localStorage.setItem("examMissionChecks",JSON.stringify(checks));render()});
+ let body=document.createElement("div");body.style.flex="1";
+ let name=document.createElement("div");name.className="taskname";name.textContent=x[1];
+ let meta=document.createElement("div");meta.className="meta";meta.textContent=x[0];
+ body.append(name,meta);let tag=document.createElement("span");tag.className="tag";tag.textContent=x[2];
+ el.append(cb,body,tag);tasksEl.append(el);
+ });
+ if(!arr.length)tasksEl.innerHTML='<div class="empty">No study tasks planned for this day. Take a proper break or use it to catch up on unfinished tasks from earlier days.</div>';
+ let total=arr.length, pct=total?Math.round(done/total*100):0;
+ document.getElementById("doneCount").textContent=done;document.getElementById("leftCount").textContent=total-done;document.getElementById("percent").textContent=pct+"%";document.getElementById("progressBar").style.width=pct+"%";document.getElementById("taskCounter").textContent=done+" / "+total+" done";
+ document.getElementById("calendar").innerHTML="";
+ for(let i=0;i<=24;i++){let day=new Date(2026,11,28+i),k=key(day),b=document.createElement("button");b.className="day"+(k===selected?" active":"")+(examMap.has(k)?" exam":"")+(k<today?" past":"");b.innerHTML=day.toLocaleDateString("en",{weekday:"short"})+"<strong>"+day.getDate()+"</strong>";b.addEventListener("click",()=>{selected=k;render()});document.getElementById("calendar").append(b)}
+ document.getElementById("prevBtn").disabled=selected===key(start);document.getElementById("nextBtn").disabled=selected===key(end);
+}
+let completedExams = JSON.parse(localStorage.getItem("examMissionCompletedExams")||"{}");
+function renderExamTracker(){
+ const done=exams.filter(e=>!!completedExams[e.s+"_"+e.d]).length;
+ const total=exams.length, pct=Math.round(done/total*100);
+ document.getElementById("examsDone").textContent=done;
+ document.getElementById("examsTotal").textContent=total;
+ document.getElementById("examsLeft").textContent=total-done;
+ document.getElementById("examPercent").textContent=pct+"%";
+ document.getElementById("examProgress").style.width=pct+"%";
+ const host=document.getElementById("examTrackerList"); host.innerHTML="";
+ exams.forEach(e=>{
+  const id=e.s+"_"+e.d, checked=!!completedExams[id];
+  const row=document.createElement("label");
+  row.style.cssText="display:flex;align-items:center;gap:10px;padding:9px 2px;border-bottom:1px solid var(--line);font-size:14px;cursor:pointer";
+  const cb=document.createElement("input"); cb.type="checkbox"; cb.checked=checked;
+  cb.style.cssText="width:19px;height:19px;accent-color:var(--green);flex:none";
+  cb.addEventListener("change",()=>{completedExams[id]=cb.checked;localStorage.setItem("examMissionCompletedExams",JSON.stringify(completedExams));renderExamTracker()});
+  const name=document.createElement("span"); name.textContent=e.s; name.style.flex="1";
+  if(checked){name.style.textDecoration="line-through";name.style.opacity=".55"}
+  const date=document.createElement("span"); date.textContent=parse(e.d).toLocaleDateString("en-GB",{day:"numeric",month:"short"});date.className="muted";
+  row.append(cb,name,date);host.append(row);
+ });
+}
+document.getElementById("examList").innerHTML=exams.map(e=>`<div class="examrow"><span>${e.s}</span><span class="date">${parse(e.d).toLocaleDateString("en-GB",{day:"numeric",month:"short"})}</span></div>`).join("");
+document.getElementById("todayBtn").onclick=()=>{let t=key(new Date());selected=t<key(start)?key(start):t>key(end)?key(end):t;render()};
+document.getElementById("prevBtn").onclick=()=>{selected=key(new Date(parse(selected).getTime()-86400000));render()};
+document.getElementById("nextBtn").onclick=()=>{selected=key(new Date(parse(selected).getTime()+86400000));render()};
+document.getElementById("notifyBtn").onclick=async()=>{if(!("Notification"in window)){alert("This browser does not support notifications.");return}let p=await Notification.requestPermission();if(p==="granted"){new Notification("Exam Mission is ready!",{body:"Your study reminders are enabled while this page is open."});document.getElementById("notifyBtn").textContent="✓ Reminders enabled"}else alert("Please allow notifications in your browser settings.")};
+if("Notification"in window && Notification.permission==="granted"){
+ setInterval(()=>{let now=new Date();if(now.getHours()===18&&now.getMinutes()===0&&now.getSeconds()<4){let k=key(now),arr=getTasks(k);if(arr.length)new Notification("Study time — Exam Mission",{body:`You have ${arr.length} tasks planned today. Start with one task.`})}},4000);
+}
+const waNumber=document.getElementById("waNumber");
+const savedNumber=localStorage.getItem("examMissionWaNumber")||"";
+waNumber.value=savedNumber;
+function waMessage(){
+ const d=parse(key(new Date())),k=key(d),arr=getTasks(k);
+ const lines=arr.map((x,i)=>`${i+1}. ${x[0]} — ${x[1]}`);
+ const examsToday=examMap.get(k)||[];
+ return `📚 Exam Mission — ${fmt(d)}\n\n${examsToday.length?`Today's exams: ${examsToday.join(", ")}.\n`:''}${lines.length?`Today's study plan:\n${lines.join("\n")}`:"No study tasks today. Rest and get ready for the next exam."}\n\nRemember: stop studying each subject after its exam. You can do it!`;
+}
+function openWhatsApp(){
+ const number=(waNumber.value||savedNumber).replace(/\D/g,"");
+ if(!number){document.getElementById("waStatus").textContent="Enter and save your WhatsApp number first.";waNumber.focus();return}
+ const url="https://wa.me/"+number+"?text="+encodeURIComponent(waMessage());
+ window.open(url,"_blank","noopener");
+ document.getElementById("waStatus").textContent="WhatsApp opened with today's reminder. Review it and tap Send.";
+}
+document.getElementById("saveWa").onclick=()=>{
+ const number=waNumber.value.replace(/\D/g,"");
+ if(number.length<10){document.getElementById("waStatus").textContent="Please enter a valid number including country code.";return}
+ localStorage.setItem("examMissionWaNumber",number);
+ document.getElementById("waStatus").textContent="Number saved on this device.";
+};
+document.getElementById("sendWa").onclick=openWhatsApp;
+document.getElementById("waBtn").onclick=openWhatsApp;
+renderExamTracker();
+render();
+
+// Page navigation
+document.querySelectorAll(".navbtn").forEach(btn=>btn.addEventListener("click",()=>{
+ document.querySelectorAll(".navbtn").forEach(x=>x.classList.toggle("active",x===btn));
+ document.querySelectorAll(".page").forEach(x=>x.classList.toggle("active",x.id==="page-"+btn.dataset.page));
+}));
+const bookData=[
+ {id:"arabic",name:"Arabic · Al-Adwaa",done:7,total:15},
+ {id:"science",name:"Science · El-Moasser",done:5,total:10},
+ {id:"math",name:"Math · El-Moasser",done:5,total:15},
+ {id:"social",name:"Social Studies · El-Emtehan",done:1,total:15}
+];
+const modelData=[
+ {id:"arabic",name:"Arabic",done:0,total:21},
+ {id:"science",name:"Science",done:0,total:21},
+ {id:"math",name:"Math",done:0,total:21},
+ {id:"english",name:"English OL",done:0,total:21},
+ {id:"second",name:"2nd Language",done:0,total:15},
+ {id:"social",name:"Social Studies",done:0,total:15}
+];
+function renderCounterGrid(hostId,data,storageKey){
+ const saved=JSON.parse(localStorage.getItem(storageKey)||"{}");
+ const host=document.getElementById(hostId);host.innerHTML="";
+ data.forEach(item=>{
+  const count=Math.max(0,Math.min(item.total,Number(saved[item.id]??item.done)));
+  const card=document.createElement("div");card.className="bookcard";
+  const h=document.createElement("h3");h.textContent=item.name;
+  const p=document.createElement("p");p.textContent=hostId==="externalBookGrid"?"External book exams completed":"Model exams completed";
+  const line=document.createElement("div");line.className="bookcount";
+  const strong=document.createElement("strong");strong.textContent=count;
+  const total=document.createElement("span");total.textContent="/ "+item.total;
+  const actions=document.createElement("div");actions.className="bookactions";
+  const minus=document.createElement("button");minus.textContent="−";minus.setAttribute("aria-label","Decrease completed");
+  const plus=document.createElement("button");plus.className="plus";plus.textContent="+";plus.setAttribute("aria-label","Increase completed");
+  const bar=document.createElement("div");bar.className="bookbar";const fill=document.createElement("span");fill.style.width=(count/item.total*100)+"%";bar.append(fill);
+  function update(n){saved[item.id]=Math.max(0,Math.min(item.total,n));localStorage.setItem(storageKey,JSON.stringify(saved));renderCounterGrid(hostId,data,storageKey)}
+  minus.onclick=()=>update(count-1);plus.onclick=()=>update(count+1);
+  actions.append(minus,plus);line.append(strong,total,actions);card.append(h,p,line,bar);host.append(card);
+ });
+}
+renderCounterGrid("externalBookGrid",bookData,"examflowExternalBooks");
+renderCounterGrid("modelGrid",modelData,"examflowModelExams");
+
+// Local study-agent responses grounded in the planner's current data.
+function agentReply(question){
+ const q=question.toLowerCase(),today=key(new Date()),arr=getTasks(today);
+ if(q.includes("today")||q.includes("study")||q.includes("plan")){
+  if(!arr.length)return "There are no tasks scheduled for today. Check the next day in your calendar, and take time to rest.";
+  return "Here’s your plan for today:\n"+arr.map((x,i)=>`${i+1}. ${x[0]} — ${x[1]}`).join("\n")+"\n\nStart with the task that feels easiest, then move to the next one.";
+ }
+ if(q.includes("progress")||q.includes("done")){
+  const taskTotal=Object.keys(checks).filter(k=>checks[k]).length;
+  const examDone=exams.filter(e=>completedExams[e.s+"_"+e.d]).length;
+  return `Your saved progress:\n• ${taskTotal} study tasks checked off.\n• ${examDone} of ${exams.length} exams marked complete.\n• External books and model exams are tracked on their own pages.\n\nKeep your progress steady — one completed task at a time.`;
+ }
+ if(q.includes("next exam")||q.includes("upcoming")||q.includes("exam")){
+  const next=exams.filter(e=>e.d>=today&&!completedExams[e.s+"_"+e.d]).sort((a,b)=>a.d.localeCompare(b.d))[0];
+  return next?`Your next exam is ${next.s} on ${parse(next.d).toLocaleDateString("en-GB",{day:"numeric",month:"long"})} (${next.t}). The day before it, your plan focuses only on that exam subject.`:"All listed exams are in the past or marked complete. Great work!";
+ }
+ if(q.includes("motivat")||q.includes("tired")||q.includes("focus"))
+  return "Try a simple reset: choose one small task, put distractions away, and work on it for 25 minutes. Then take a short break. You don’t need to finish everything at once.";
+ if(q.includes("tomorrow")){
+  const tomorrow=key(new Date(Date.now()+86400000)),nextTasks=getTasks(tomorrow);
+  return nextTasks.length?"Tomorrow's tasks:\n"+nextTasks.map(x=>"• "+x[0]+" — "+x[1]).join("\n"):"There are no tasks scheduled for tomorrow.";
+ }
+ return "I can help with your study schedule and tracking. Try asking:\n• What should I study today?\n• What exam is next?\n• How is my progress?\n• What should I do tomorrow?";
+}
+function sendAgent(textValue){
+ const value=textValue.trim();if(!value)return;
+ const log=document.getElementById("chatlog");
+ const user=document.createElement("div");user.className="chatmsg user";user.textContent=value;log.append(user);
+ const reply=document.createElement("div");reply.className="chatmsg";reply.textContent=agentReply(value);log.append(reply);log.scrollTop=log.scrollHeight;
+}
+document.getElementById("agentForm").addEventListener("submit",e=>{e.preventDefault();const input=document.getElementById("agentInput");sendAgent(input.value);input.value=""});
+document.querySelectorAll("[data-prompt]").forEach(btn=>btn.addEventListener("click",()=>sendAgent(btn.dataset.prompt)));
+
+// Auto-select the current date on initial load and when the calendar day changes.
+let lastAutoDay=key(new Date());
+setInterval(()=>{
+ const nowDay=key(new Date());
+ if(nowDay!==lastAutoDay){
+   lastAutoDay=nowDay;
+   selected=todayInPlan();
+   render();
+ }
+},30000);
+</script>
+</body></html>
